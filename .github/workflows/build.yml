@@ -9,10 +9,24 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Build with Theos Docker
-        uses: docker://ghcr.io/theos/theos:latest
-        with:
-          args: make package FINALPACKAGE=1
+      - name: Install Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y make git clang libplist-dev libssl-dev liblzma-dev libzstd-dev fakeroot dpkg curl zip unzip xz-utils
+
+      - name: Install Theos
+        run: |
+          export THEOS=$HOME/theos
+          git clone --recursive https://github.com/theos/theos.git $THEOS
+          curl -LO https://github.com/theos/sdks/archive/master.zip
+          unzip master.zip
+          mkdir -p $THEOS/sdks
+          mv sdks-master/* $THEOS/sdks/
+
+      - name: Build Dylib
+        run: |
+          export THEOS=$HOME/theos
+          make package FINALPACKAGE=1
 
       - name: Upload Dylib
         uses: actions/upload-artifact@v4
