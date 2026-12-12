@@ -1,28 +1,19 @@
 name: Build Tweak
-
-on:
-  push:
-  workflow_dispatch:
-
+on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: macos-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
+      - uses: actions/checkout@v3
       - name: Install Theos
         run: |
-          git clone --recursive https://github.com/theos/theos.git "$HOME/theos"
-
-      - name: Build package
+          git clone --recursive https://github.com/theos/theos.git $HOME/theos
+      - name: Build
         run: |
-          export THEOS="$HOME/theos"
+          export THEOS=$HOME/theos
           make package
-
       - name: Upload Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v3
         with:
           name: UniversalCracker-Dylib
           path: .theos/obj/debug/*.dylib
-          if-no-files-found: error
